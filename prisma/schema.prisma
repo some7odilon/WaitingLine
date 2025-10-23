@@ -1,0 +1,58 @@
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+
+
+model Company {
+  id String @id @default(uuid())
+  name String
+  email String @unique
+  pageName String @unique
+  createAt DateTime @default(now())
+  services Services[]
+  posts Post[]
+}
+
+model Services {
+  id String @id @default(uuid())
+  name String
+  avgTime Int
+  companyId String
+  company Company @relation(fields: [companyId], references: [id])
+  tickets Ticket[]
+}
+
+
+model Post {
+
+  id String @id @default(uuid())
+  name String
+  avgTime Int?
+  companyId String
+  company Company @relation(fields: [companyId], references: [id])
+  tickets Ticket[]
+  createAt DateTime @default(now())
+
+}
+
+model Ticket {
+  id String @id @default(uuid())
+  serviceId String
+  num String @unique
+  nameComplete String
+  status String @default("PENDING")
+  createAt DateTime @default(now())
+  service Services @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  postName String?
+  postId String?
+  post Post? @relation(fields: [postId], references: [id])
+}
+
